@@ -1,87 +1,61 @@
-# Sistema de Arrecadação com Integração Pix em Tempo Real
+# Sorteio Pix IBPM
 
-Aplicação web para gerenciamento de sorteio (rifa) beneficente, desenvolvida voluntariamente para a Igreja Batista Pentecostal Mundial (IBPM).
+Aplicação web desenvolvida voluntariamente para uma rifa beneficente da Igreja Batista Pentecostal Mundial. Reúne seleção de números, reservas, instruções Pix e um painel de administração.
 
-[Acesse a versão ao vivo do projeto](https://sorteio-kit-natura-ibpm.netlify.app/)
-
----
+[Aplicação publicada](https://sorteio-kit-natura-ibpm.netlify.app/)
 
 ## Funcionalidades
 
-- Login por telefone para clientes e painel administrativo.
-- Grade interativa de números disponíveis, reservados e pagos.
-- Geração de cobrança via Pix (QR Code e copia-e-cola).
-- Sincronização em tempo real com Firebase Realtime Database.
-- Automação de confirmação de pagamento via Make.com.
-- Comprovante de compra gerado em formato de imagem (html2canvas).
-- Exportação de dados em CSV e backup em JSON.
-- Contagem regressiva para expiração automática de reservas pendentes.
+- Grade de números disponíveis, reservados e pagos.
+- Identificação do participante por telefone.
+- QR Code Pix e código copia e cola.
+- Atualizações pelo Firebase Realtime Database.
+- Integração de cobrança e confirmação via Make.com.
+- Expiração de reservas, comprovante em imagem e exportações CSV/JSON.
 
----
+## Tecnologias
 
-## Tecnologias Utilizadas
+HTML, CSS e JavaScript; Firebase Realtime Database; Make.com; QRCode.js e html2canvas.
 
-- HTML5, CSS3 e JavaScript puro (sem frameworks)
-- [Firebase Realtime Database](https://firebase.google.com/) para persistência em tempo real
-- [Make.com](https://www.make.com/) para automações de pagamento via webhooks
-- [QRCode.js](https://github.com/davidshimjs/qrcodejs) para geração de QR Code Pix
-- [html2canvas](https://html2canvas.hertzen.com/) para renderização de comprovantes em imagem
+## Arquitetura e limites
 
----
+A interface e as integrações estão em `assets/js/app.js`. O telefone informado identifica o participante, mas **não verifica a posse do número**. A seleção do administrador também ocorre no navegador e não substitui autenticação e autorização no servidor.
 
-## Estrutura do Projeto
+As regras do Firebase e os cenários do Make.com são externos ao repositório. Portanto, o código público, por si só, não comprova que as permissões e confirmações de pagamento estejam protegidas. A configuração pública do Firebase não é uma credencial administrativa.
 
-```text
-.
-├── index.html              # Estrutura principal da página
-├── assets/
-│   ├── css/
-│   │   └── style.css       # Estilos da aplicação
-│   ├── js/
-│   │   └── app.js          # Lógica principal (login, Pix, Firebase, admin)
-│   └── img/                # Imagens e recursos visuais
-├── .gitignore
-└── README.md
-```
+A URL de webhook presente no JavaScript fica visível a qualquer visitante. Para evoluir o projeto, a integração deve passar por um backend com validação, controle de acesso e proteção contra abuso. A rotação do webhook depende do responsável pela automação.
 
----
+## Executar localmente
 
-## Configuração e Segurança
+Antes de abrir a aplicação, substitua as configurações do Firebase, webhook e Pix por um ambiente próprio de testes. A cópia atual aponta para serviços da aplicação publicada e executa rotinas de sincronização e expiração de reservas.
 
-O projeto utiliza o **Firebase Realtime Database** para armazenar e sincronizar os dados.
-
-As credenciais públicas do projeto ficam localizadas no arquivo `assets/js/app.js`, na constante `FIREBASE_CONFIG`.
-
-> Nota sobre segurança: As chaves de API do Firebase (`apiKey`) são públicas por design no desenvolvimento front-end. A segurança dos dados é assegurada pelas Regras de Acesso (*Security Rules*) configuradas no console do Firebase.
-
----
-
-## Status do Projeto
-
-Projeto ativo, mantido voluntariamente para a IBPM.
-
----
-
-## Desenvolvimento e validação
-
-Este projeto é estático. Para servir a pasta localmente, com Python instalado:
+Com Python instalado, sirva a pasta:
 
 ```bash
 python -m http.server 8080
 ```
 
-Abra `http://localhost:8080/`. Para conferir a sintaxe, com Node.js instalado:
+Abra `http://localhost:8080/`. Não use dados pessoais, pagamentos ou reservas reais nos testes.
+
+## Validação
+
+Com Node.js 22 ou superior:
 
 ```bash
-node --check assets/js/app.js
+node scripts/check-static.mjs index.html
 ```
 
-Em um ambiente de teste, confira seleção, atualização de disponibilidade, expiração de reservas e exportação. Valide as regras do Firebase e a autorização do administrador no servidor. Não use dados ou cobranças reais para testar.
+O comando confere referências locais do HTML e sintaxe dos scripts, sem executar a aplicação nem chamar serviços. O GitHub Actions repete a verificação. Reservas, concorrência, permissões e confirmação de pagamento precisam de testes separados em ambiente isolado.
 
-A verificação de sintaxe não substitui os testes da interface e das integrações.
+## Estrutura
 
-## Integrações e ambiente de teste
+```text
+index.html           Interface
+assets/css/style.css Estilos
+assets/js/app.js     Estado, reservas e integrações
+assets/img/          Recursos visuais
+```
 
-O login por telefone e controles exibidos no navegador não substituem autorização no backend. As regras do Firebase e os fluxos do Make.com ficam fora deste repositório e devem validar permissões, pagamentos e alterações de estado. Configure serviços separados para desenvolvimento antes de executar operações de reserva ou pagamento.
+## Licença
 
-Não versione segredos, backups com dados pessoais ou URLs de webhook que concedam acesso às automações.
+[MIT](LICENSE).
